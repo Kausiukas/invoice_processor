@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Assignment — evoiq</title>
+    <style>
+        /* evoiq Brand Fonts — Proxima Nova */
+        @font-face {
+            font-family: 'Proxima Nova';
+            src: url('../Company/Brandbook/Fonts/ProximaNova-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Proxima Nova';
+            src: url('../Company/Brandbook/Fonts/ProximaNova-Semibold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Proxima Nova';
+            src: url('../Company/Brandbook/Fonts/ProximaNova-Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Proxima Nova';
+            src: url('../Company/Brandbook/Fonts/ProximaNova-Black.ttf') format('truetype');
+            font-weight: 900;
+            font-style: normal;
+        }
+
+        :root {
+            /* evoiq Brand Colors */
+            --bg: #0A2331;
+            --surface: #0F2E44;
+            --surface-2: #153A52;
+            --border: rgba(70, 129, 179, 0.2);
+            --text: #FFFFFF;
+            --text-muted: #8AAFC8;
+            --accent: #4681B3;
+            --accent-soft: rgba(70, 129, 179, 0.15);
+            --teal: #3E9FAF;
+            --teal-soft: rgba(62, 159, 175, 0.15);
+            --urgent: #ef4444;
+            --green: #3E9FAF;
+            --yellow: #A9DBE0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 60px 24px 100px;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 56px;
+        }
+
+        .logo {
+            margin-bottom: 28px;
+        }
+
+        .logo svg {
+            height: 32px;
+            width: auto;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 17px;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .meta {
+            display: flex;
+            gap: 24px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+            background: var(--surface);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .meta-item strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* Sections */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 48px 0;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .intro-text {
+            font-size: 16px;
+            color: var(--text);
+        }
+
+        /* Part cards */
+        .part-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 36px;
+            margin-bottom: 24px;
+        }
+
+        .part-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--teal);
+            background: var(--teal-soft);
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .part-card h2 {
+            margin-bottom: 8px;
+        }
+
+        .part-card > p:first-of-type {
+            color: var(--text);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 12px 0 16px 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        li strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        ul ul {
+            margin-top: 6px;
+            margin-bottom: 6px;
+        }
+
+        ul ul li {
+            font-size: 14px;
+        }
+
+        /* Tech stack note */
+        .tech-note {
+            background: var(--surface-2);
+            border-left: 3px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .tech-note strong {
+            color: var(--text);
+        }
+
+        /* Evaluation table */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead th {
+            background: var(--surface-2);
+            padding: 14px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody td:first-child {
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        tbody td:nth-child(2) {
+            font-weight: 700;
+            color: var(--teal);
+            white-space: nowrap;
+        }
+
+        .highlight-note {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 24px 0;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        /* Deliverables */
+        .deliverable {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+        }
+
+        .deliverable-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 8px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .deliverable-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .deliverable-header strong {
+            font-size: 15px;
+        }
+
+        .deliverable p {
+            font-size: 14px;
+            margin-bottom: 4px;
+            padding-left: 40px;
+        }
+
+        .deliverable ul {
+            padding-left: 40px;
+        }
+
+        .deliverable li {
+            font-size: 14px;
+        }
+
+        /* Tips */
+        .tips-grid {
+            display: grid;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .tip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .tip strong {
+            color: var(--text);
+        }
+
+        .tip .arrow {
+            color: var(--teal);
+            margin: 0 4px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 64px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .footer p {
+            font-size: 15px;
+        }
+
+        .good-luck {
+            display: inline-block;
+            margin-top: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--teal);
+        }
+
+        .tagline {
+            display: block;
+            margin-top: 16px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Flow diagram */
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 28px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .flow-arrow {
+            color: var(--teal);
+            font-size: 18px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 32px 16px 64px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .part-card {
+                padding: 24px 20px;
+            }
+
+            .meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .flow {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+    <!-- Proxima Nova loaded via @font-face from brandbook -->
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712.06 149.91"><defs><style>.lw{fill:#fff;stroke-width:0}.lb{fill:#4681b3;stroke-width:0}</style></defs><path class="lw" d="m115.27,126.49h-61.45c-18.11,0-31.6-3.98-40.49-11.93C4.44,106.6,0,94.83,0,79.24v-32.99c0-7.85,2.1-15.33,6.29-22.45,4.19-7.11,10.34-12.86,18.45-17.24C32.84,2.19,42.37,0,53.32,0h52.83c17.2,0,30.47,4.24,39.81,12.71,9.34,8.47,14.01,18.97,14.01,31.5v20.34H18.29v12.15c0,23.03,11.59,34.54,34.79,34.54h59.65c9.59,0,16.81-2.2,21.67-6.6,4.86-4.4,7.28-9.81,7.28-16.21v-2.54h18.29v2.54c0,5.95-1.43,11.83-4.28,17.64-2.85,5.81-7.63,10.66-14.32,14.57-6.7,3.91-15.4,5.86-26.1,5.86Zm26.41-77.19c0-7.03-1.34-13.09-4.03-18.2-2.69-5.1-6.57-9.02-11.66-11.75-5.09-2.73-11.1-4.09-18.04-4.09h-57.42c-6.32,0-11.93,1.4-16.8,4.22-4.88,2.81-8.67,6.78-11.38,11.91-2.71,5.13-4.06,11.1-4.06,17.92h123.39Z"/><path class="lw" d="m323.08.56l-69.32,125.43h-19.53L164.84.56h20.34l56.92,105.66h3.78L302.8.56h20.28Z"/><path class="lw" d="m326.71,49.3c.25-15.21,4.74-27.23,13.49-36.06,8.74-8.83,22.54-13.24,41.39-13.24h50.29c13.1,0,23.73,2.21,31.87,6.63,8.14,4.42,13.96,10.3,17.46,17.64,3.49,7.34,5.34,15.68,5.55,25.02v27.4c-.21,9.38-2.12,17.8-5.74,25.23-3.62,7.44-9.51,13.39-17.67,17.86-8.16,4.47-18.65,6.7-31.47,6.7h-50.29c-36.09,0-54.38-16.6-54.87-49.79,0-2.02-.08-4.5-.25-7.44-.17-2.93-.25-5.02-.25-6.26s.08-3.29.25-6.26c.17-2.98.25-5.46.25-7.44Zm18.29,27.4c0,23.03,12.61,34.54,37.82,34.54h47.74c25.26,0,37.89-11.51,37.89-34.54v-27.4c0-10.95-3.26-19.37-9.77-25.24-6.51-5.87-15.88-8.8-28.12-8.8h-47.74c-8.43,0-15.4,1.16-20.9,3.47-5.5,2.32-9.65,5.98-12.46,11.01-2.81,5.02-4.3,11.54-4.46,19.56v27.4Z"/><rect class="lw" x="510.1" y=".56" width="18.29" height="125.43"/><path class="lw" d="m552.02,49.3c.25-15.21,4.74-27.23,13.49-36.06,8.74-8.83,22.54-13.24,41.39-13.24h50.29c13.1,0,23.73,2.21,31.87,6.63,8.14,4.42,13.96,10.3,17.46,17.64,3.49,7.34,5.34,15.68,5.55,25.02v27.4c-.21,9.38-2.12,17.8-5.74,25.23-3.62,7.44-9.51,13.39-17.67,17.86-8.16,4.47-18.65,6.7-31.47,6.7h-50.29c-36.09,0-54.38-16.6-54.87-49.79,0-2.02-.08-4.5-.25-7.44-.17-2.93-.25-5.02-.25-6.26s.08-3.29.25-6.26c.17-2.98.25-5.46.25-7.44Zm18.29,27.4c0,23.03,12.61,34.54,37.82,34.54h47.74c25.26,0,37.89-11.51,37.89-34.54v-27.4c0-10.95-3.26-19.37-9.77-25.24-6.51-5.87-15.88-8.8-28.12-8.8h-47.74c-8.43,0-15.4,1.16-20.9,3.47-5.5,2.32-9.65,5.98-12.46,11.01-2.81,5.02-4.3,11.54-4.46,19.56v27.4Z"/><rect class="lb" x="641.23" y="107.12" width="71.48" height="18.29" transform="translate(345.76 -485.49) rotate(51.43)"/></svg></div>
+            <h1>Homework Assignment</h1>
+            <p class="subtitle">Build a web application that lets users upload PDF invoices, uses AI to extract key data, and generates structured Excel files &mdash; with full history management and an n8n automation that delivers the results.</p>
+            <div class="meta">
+                <div class="meta-item"><strong>One project, two parts</strong></div>
+            </div>
+        </div>
+
+        <!-- Flow diagram -->
+        <div class="flow">
+            <div class="flow-step">User uploads PDF invoice</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">AI extracts invoice data</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">User reviews &amp; confirms</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">App generates Excel</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Saved to history</div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">n8n delivers + notifies</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Part 1 -->
+        <div class="part-card">
+            <div class="part-label">Part 1</div>
+            <h2>Web Application</h2>
+            <p class="intro-text">Build a web app with the following functionality:</p>
+
+            <h3>Authentication</h3>
+            <ul>
+                <li>User registration and login using <strong>Supabase Auth</strong> (email + password)</li>
+                <li>Protect all pages &mdash; unauthenticated users should only see the login/register screen</li>
+            </ul>
+
+            <h3>Core Features</h3>
+            <ul>
+                <li>Upload a PDF invoice (file upload to Supabase Storage or similar)</li>
+                <li>AI extracts structured data from the invoice:
+                    <ul>
+                        <li><strong>Vendor/Supplier name</strong></li>
+                        <li><strong>Invoice number</strong></li>
+                        <li><strong>Invoice date</strong></li>
+                        <li><strong>Line items</strong> (description, quantity, unit price, total)</li>
+                        <li><strong>Total amount</strong></li>
+                        <li><strong>Currency</strong></li>
+                    </ul>
+                </li>
+                <li>Display extracted data in a clean, editable format (user can review/correct before confirming)</li>
+                <li>Generate and download an Excel (.xlsx) or CSV file from confirmed data</li>
+            </ul>
+
+            <h3>History &amp; File Management</h3>
+            <ul>
+                <li>A <strong>history view</strong> listing all uploaded invoices with:
+                    <ul>
+                        <li>Upload date, vendor name, total amount, status (Processing, Ready, Error)</li>
+                        <li>Ability to <strong>view</strong> the original uploaded PDF</li>
+                        <li>Ability to <strong>re-download</strong> the generated Excel/CSV file</li>
+                    </ul>
+                </li>
+                <li><strong>Filter &amp; search</strong> &mdash; filter invoices by status or date range, search by vendor name or invoice number</li>
+                <li><strong>Delete</strong> &mdash; user can delete their own invoices (removes record + stored files)</li>
+            </ul>
+
+            <h3>Technical Requirements</h3>
+            <ul>
+                <li>Use <strong>Supabase</strong> for database + auth + file storage</li>
+                <li>Design a sensible database schema (invoices table, line_items table, generated files, etc.)</li>
+                <li>Implement basic <strong>Row Level Security</strong> (RLS) &mdash; users see only their own invoices</li>
+                <li><strong>Deploy</strong> the app to a publicly accessible URL (Vercel, Railway, Netlify, or similar)</li>
+                <li><strong>Use AI coding tools</strong> to build the app (Claude Code, Cursor, Copilot, or similar) &mdash; we want to see how effectively you work with them</li>
+            </ul>
+
+            <div class="tech-note">
+                <strong>Tech stack:</strong> Your choice of framework. We recommend Next.js or React + Supabase. For Excel generation, consider libraries like SheetJS or ExcelJS.
+            </div>
+        </div>
+
+        <!-- Part 2 -->
+        <div class="part-card">
+            <div class="part-label">Part 2</div>
+            <h2>n8n Automation Workflow</h2>
+            <p class="intro-text">Build an n8n workflow that triggers when a new Excel/CSV file is generated and delivers the results:</p>
+
+            <h3>Trigger</h3>
+            <ul>
+                <li>Triggers when a new Excel/CSV file is generated and confirmed</li>
+                <li>Use a <strong>webhook</strong> from the app or a <strong>Supabase trigger</strong> &mdash; your choice</li>
+            </ul>
+
+            <h3>File Delivery</h3>
+            <ul>
+                <li>Upload the generated file to a cloud storage service (<strong>OneDrive</strong>, <strong>Google Drive</strong>, or <strong>Dropbox</strong> &mdash; pick one)</li>
+                <li>The file should be accessible via a shareable link</li>
+            </ul>
+
+            <h3>Notification</h3>
+            <ul>
+                <li>Send an email to the user with:
+                    <ul>
+                        <li><strong>Invoice summary</strong> (vendor, total amount, number of line items)</li>
+                        <li><strong>Link</strong> to the file in cloud storage</li>
+                        <li><strong>Timestamp</strong></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>Error Handling</h3>
+            <ul>
+                <li>What if the cloud storage API is down?</li>
+                <li>What if the email fails to send?</li>
+                <li>What if the file is missing or corrupted?</li>
+                <li>The workflow should handle these gracefully &mdash; not just silently fail</li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Evaluation -->
+        <h2>What We're Looking For</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Weight</th>
+                        <th>What it means</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Works end-to-end</td>
+                        <td>40%</td>
+                        <td>Upload PDF &rarr; AI extracts data &rarr; generate file &rarr; saved to history &rarr; n8n delivers &rarr; email received? Can the user browse, filter, and re-download past invoices?</td>
+                    </tr>
+                    <tr>
+                        <td>Code &amp; workflow quality</td>
+                        <td>25%</td>
+                        <td>Clean code, logical n8n workflow, good schema design.</td>
+                    </tr>
+                    <tr>
+                        <td>AI tool usage</td>
+                        <td>15%</td>
+                        <td>Smart PDF extraction prompting + effective use of AI coding tools during development.</td>
+                    </tr>
+                    <tr>
+                        <td>Error handling &amp; edge cases</td>
+                        <td>10%</td>
+                        <td>Bad PDFs, empty fields, failed APIs, large files.</td>
+                    </tr>
+                    <tr>
+                        <td>Documentation</td>
+                        <td>10%</td>
+                        <td>Clear README, good commit messages, understandable architecture.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="highlight-note">
+            We care more about a <strong>working, well-structured solution</strong> than about pixel-perfect design. A clean UI is nice, but functionality and code quality come first.
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Deliverables -->
+        <h2>Deliverables</h2>
+        <p>Please submit all of the following:</p>
+
+        <div class="deliverable">
+            <div class="deliverable-header">
+                <span class="deliverable-number">1</span>
+                <strong>GitHub repository</strong>
+            </div>
+            <ul>
+                <li>Public or shared with us</li>
+                <li>Clean commit history (we'll look at how you work, not just the end result)</li>
+                <li>Include the exported <strong>n8n workflow JSON</strong> file in the repo</li>
+            </ul>
+        </div>
+
+        <div class="deliverable">
+            <div class="deliverable-header">
+                <span class="deliverable-number">2</span>
+                <strong>Live deployed URL</strong>
+            </div>
+            <p>The app should be running and accessible</p>
+        </div>
+
+        <div class="deliverable">
+            <div class="deliverable-header">
+                <span class="deliverable-number">3</span>
+                <strong>README</strong>
+            </div>
+            <ul>
+                <li>Tech stack and why you chose it</li>
+                <li>How you used AI coding tools during development (which tools, how they helped, where they fell short)</li>
+                <li>Architecture decisions &mdash; how the app and n8n workflow communicate</li>
+                <li>What you would improve if you had more time</li>
+            </ul>
+        </div>
+
+        <div class="deliverable">
+            <div class="deliverable-header">
+                <span class="deliverable-number">4</span>
+                <strong>Live presentation</strong>
+            </div>
+            <ul>
+                <li>Be prepared to walk us through your solution: how it works, how you built it, what decisions you made, and what you'd improve</li>
+                <li>This replaces a screen recording</li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Tips -->
+        <h2>Tips</h2>
+
+        <div class="tips-grid">
+            <div class="tip"><strong>Start with the basics</strong> &mdash; get auth, file upload, and AI extraction working first. Add history, Excel generation, and n8n after the core flow works.</div>
+            <div class="tip"><strong>Don't overthink the design</strong> &mdash; a clean, functional UI is enough. Use a component library (shadcn, Tailwind, Chakra, etc.) to move fast.</div>
+            <div class="tip"><strong>Test with real invoices</strong> &mdash; grab a few sample PDF invoices to test edge cases (different layouts, languages, formats). Make sure the history view works well with multiple entries.</div>
+            <div class="tip"><strong>Commit often</strong> &mdash; we want to see your process, not just the final product.</div>
+            <div class="tip">If you run into blockers or have to make trade-offs, <strong>document them in the README</strong>. That's valuable to us.</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <h2>Questions?</h2>
+            <p>If anything is unclear, reach out. Asking good questions is a positive signal, not a negative one.</p>
+            <span class="good-luck">Good luck!</span>
+            <div class="tagline">EVOLVE INTELLIGENCE</div>
+        </div>
+
+    </div>
+</body>
+</html>

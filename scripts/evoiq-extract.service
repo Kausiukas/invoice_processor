@@ -1,0 +1,16 @@
+[Unit]
+Description=Evoiq Extract API
+After=network.target
+
+[Service]
+Type=simple
+User=root
+# WorkingDirectory: set on server to your app dir (e.g. /var/www/invoices or EVOIQ_REMOTE_DIR)
+WorkingDirectory=/var/www/invoices
+ExecStart=/usr/bin/node api/extract.js
+Restart=on-failure
+Environment=NODE_ENV=production
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

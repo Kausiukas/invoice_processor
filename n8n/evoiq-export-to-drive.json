@@ -1,0 +1,229 @@
+{
+  "name": "evoiq Export to Google Drive",
+  "nodes": [
+    {
+      "id": "webhook-post-export",
+      "name": "Webhook POST Export",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "evoiq-export",
+      "parameters": {
+        "path": "evoiq-export",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": { "rawBody": true }
+      }
+    },
+    {
+      "id": "process-body",
+      "name": "Process Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst email = body.userEmail || body.userId || 'unknown';\nconst folderName = String(email).replace(/@/g, '-at-').replace(/\\./g, '-');\nreturn {\n  json: {\n    folderName,\n    exportFileUrl: body.exportFileUrl,\n    fileName: body.fileName || 'export.xlsx',\n    userId: body.userId,\n    userEmail: body.userEmail,\n    invoiceId: body.invoiceId,\n    invoiceNumber: body.invoiceNumber,\n    vendorName: body.vendorName,\n    totalAmount: body.totalAmount,\n    currency: body.currency\n  }\n};"
+      }
+    },
+    {
+      "id": "drive-create-folder",
+      "name": "Drive Create User Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [440, 0],
+      "onError": "continueErrorOutput",
+      "credentials": { "googleDriveOAuth2Api": { "id": "YOUR_GOOGLE_DRIVE_CREDENTIAL_ID", "name": "Google Drive account" } },
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $json.folderName }}",
+        "options": {},
+        "folderId": { "__rl": true, "value": "YOUR_APP_FOLDER_ID", "mode": "id" }
+      }
+    },
+    {
+      "id": "http-download-file",
+      "name": "Download Excel from URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Process Body').item.json.exportFileUrl }}",
+        "options": { "allowUnauthorizedCerts": true, "response": { "response": { "responseFormat": "file" } } }
+      }
+    },
+    {
+      "id": "drive-upload-file",
+      "name": "Drive Upload File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [880, 0],
+      "onError": "continueErrorOutput",
+      "credentials": { "googleDriveOAuth2Api": { "id": "YOUR_GOOGLE_DRIVE_CREDENTIAL_ID", "name": "Google Drive account" } },
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ $('Process Body').item.json.fileName }}",
+        "folderId": { "__rl": true, "value": "={{ $('Drive Create User Folder').item.json.id }}", "mode": "id" },
+        "binaryData": true,
+        "binaryPropertyName": "data"
+      }
+    },
+    {
+      "id": "merge-export",
+      "name": "Merge for Email",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [1000, 0],
+      "parameters": {
+        "mode": "combine",
+        "outputDataFrom": "both"
+      }
+    },
+    {
+      "id": "build-email",
+      "name": "Build Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 0],
+      "parameters": {
+        "jsCode": "const pb = $('Process Body').item.json;\nconst drive = $('Drive Upload File').item.json;\nconst vendor = pb.vendorName || 'Invoice';\nconst fileLink = drive.webViewLink || drive.link || '#';\nconst time = new Date().toISOString();\nconst subject = `Invoice export ready: ${vendor}`;\nconst bodyHtml = `<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#333}table{border-collapse:collapse;width:100%}td{padding:8px 0;border-bottom:1px solid #eee}td:first-child{font-weight:600;width:140px}.link{display:inline-block;margin:12px 0;padding:10px 20px;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px}footer{margin-top:24px;font-size:12px;color:#666}</style></head>\n<body>\n<h2>Invoice export ready</h2>\n<table>\n<tr><td>Vendor</td><td>${vendor}</td></tr>\n<tr><td>Invoice number</td><td>${pb.invoiceNumber || '—'}</td></tr>\n<tr><td>Total</td><td>${pb.totalAmount ?? ''} ${pb.currency || ''}</td></tr>\n</table>\n<p><a class=\"link\" href=\"${fileLink}\">Open file in Google Drive</a></p>\n<p><small>${time}</small></p>\n<footer>This email was sent automatically with n8n · <a href=\"https://n8n.io\">n8n.io</a></footer>\n</body>\n</html>`;\nreturn { json: { subject, bodyHtml }, binary: $input.first().binary };"
+      }
+    },
+    {
+      "id": "send-email-user",
+      "name": "Send Email to User",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [1240, 0],
+      "onError": "continueErrorOutput",
+      "credentials": { "gmailOAuth2": { "id": "YOUR_GMAIL_CREDENTIAL_ID", "name": "Gmail account" } },
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Process Body').item.json.userEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.bodyHtml }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentValues": [
+              { "attachmentsBinary": "data" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "respond-success",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1320, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\":true}",
+        "options": { "responseCode": 200 }
+      }
+    },
+    {
+      "id": "respond-error",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1100, 220],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\":false,\"message\":\"Export delivery failed\"}",
+        "options": { "responseCode": 500 }
+      }
+    },
+    {
+      "id": "webhook-get-list",
+      "name": "Webhook GET List",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 280],
+      "webhookId": "evoiq-exports-list",
+      "parameters": { "path": "evoiq-exports", "httpMethod": "GET", "responseMode": "lastNode", "responseCode": 200, "options": {} }
+    },
+    {
+      "id": "process-query",
+      "name": "Process Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 280],
+      "parameters": {
+        "jsCode": "const q = $input.first().json.query || {};\nconst email = q.userEmail || q.userId || 'unknown';\nconst folderName = String(email).replace(/@/g, '-at-').replace(/\\./g, '-');\nreturn { json: { folderName } };"
+      }
+    },
+    {
+      "id": "drive-search-folder",
+      "name": "Drive Search User Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [440, 280],
+      "credentials": { "googleDriveOAuth2Api": { "id": "YOUR_GOOGLE_DRIVE_CREDENTIAL_ID", "name": "Google Drive account" } },
+      "parameters": {
+        "resource": "file",
+        "operation": "search",
+        "queryString": "={{ \"name = '\" + $json.folderName + \"' and mimeType = 'application/vnd.google-apps.folder' and 'YOUR_APP_FOLDER_ID' in parents and trashed = false\" }}",
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "id": "drive-list-files",
+      "name": "Drive List Files in Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [660, 280],
+      "credentials": { "googleDriveOAuth2Api": { "id": "YOUR_GOOGLE_DRIVE_CREDENTIAL_ID", "name": "Google Drive account" } },
+      "parameters": {
+        "resource": "file",
+        "operation": "list",
+        "folderId": { "__rl": true, "value": "={{ $json.id }}", "mode": "id" },
+        "returnAll": true,
+        "options": { "fields": "id,name,webViewLink,createdTime,size" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook POST Export": { "main": [[{ "node": "Process Body", "type": "main", "index": 0 }]] },
+    "Process Body": { "main": [[{ "node": "Drive Create User Folder", "type": "main", "index": 0 }]] },
+    "Drive Create User Folder": {
+      "main": [[{ "node": "Download Excel from URL", "type": "main", "index": 0 }]],
+      "error": [[{ "node": "Respond Error", "type": "error", "index": 0 }]]
+    },
+    "Download Excel from URL": {
+      "main": [[
+        { "node": "Drive Upload File", "type": "main", "index": 0 },
+        { "node": "Merge for Email", "type": "main", "index": 1 }
+      ]],
+      "error": [[{ "node": "Respond Error", "type": "error", "index": 0 }]]
+    },
+    "Drive Upload File": {
+      "main": [[{ "node": "Merge for Email", "type": "main", "index": 0 }]],
+      "error": [[{ "node": "Respond Error", "type": "error", "index": 0 }]]
+    },
+    "Merge for Email": {
+      "main": [[{ "node": "Build Email", "type": "main", "index": 0 }]]
+    },
+    "Build Email": {
+      "main": [[{ "node": "Send Email to User", "type": "main", "index": 0 }]]
+    },
+    "Send Email to User": {
+      "main": [[{ "node": "Respond Success", "type": "main", "index": 0 }]],
+      "error": [[{ "node": "Respond Error", "type": "error", "index": 0 }]]
+    },
+    "Webhook GET List": { "main": [[{ "node": "Process Query", "type": "main", "index": 0 }]] },
+    "Process Query": { "main": [[{ "node": "Drive Search User Folder", "type": "main", "index": 0 }]] },
+    "Drive Search User Folder": { "main": [[{ "node": "Drive List Files in Folder", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "meta": { "templateCredsSetupCompleted": false }
+}
